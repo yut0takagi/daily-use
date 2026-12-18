@@ -12,8 +12,8 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
+    "dotenv": "^18.0.10",
     "fast-xml-parser": "^5.12.1",
-    "openai": "^4.56.0"
+    "openai": "^7.72.0"
   }
 }
