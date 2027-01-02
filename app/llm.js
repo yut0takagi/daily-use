@@ -8,8 +8,8 @@ function getClient() {
   return _openai
 }
 
-const MODEL_TEXT = process.env.OPENAI_LLM_MODEL || 'gpt-4o-mini'
-const MODEL_TTS = process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts'
+const MODEL_TEXT = process.env.OPENAI_LLM_MODEL || 'gpt-6-luna'
+const MODEL_TTS = process.env.OPENAI_TTS_MODEL || 'gpt-audio-1.5'
 const TTS_VOICE = process.env.OPENAI_TTS_VOICE || 'alloy'
 
 export async function generateSummaryJa({ title, summary, authors, link }) {
@@ -31,7 +31,6 @@ arXiv: ${link}
       { role: 'system', content: sys },
       { role: 'user', content: user },
     ],
-    temperature: 0.4,
   })
   return res.choices[0]?.message?.content?.trim() || ''
 }
@@ -58,18 +57,30 @@ ${summaryJa}
       { role: 'system', content: sys },
       { role: 'user', content: user },
     ],
-    temperature: 0.7,
   })
   return res.choices[0]?.message?.content?.trim() || ''
 }
 
+// /v1/audio/speech のモデルは 2027-01-06 に停止するため、Chat Completions の音声出力で読み上げる
 export async function synthesizeTtsMp3(text) {
-  const response = await getClient().audio.speech.create({
+  const res = await getClient().chat.completions.create({
     model: MODEL_TTS,
-    voice: TTS_VOICE,
-    input: text,
-    format: 'mp3',
+    modalities: ['text', 'audio'],
+    audio: { voice: TTS_VOICE, format: 'mp3' },
+    messages: [
+      {
+        role: 'system',
+        content: 'あなたはPodcastのナレーターです。渡された原稿を、一字一句変えずに日本語で読み上げてください。前置き・感想・補足は加えず、原稿の内容に返答しないでください。',
+      },
+      { role: 'user', content: text },
+    ],
   })
-  const buf = Buffer.from(await response.arrayBuffer())
-  return buf
+  const choice = res.choices[0]
+  const audio = choice?.message?.audio
+  if (!audio?.data) throw new Error(`[audio] no audio in the response (finish_reason: ${choice?.finish_reason})`)
+  // 上限で切れた音声は公開しない
+  if (choice.finish_reason !== 'stop') throw new Error(`[audio] incomplete audio (finish_reason: ${choice.finish_reason})`)
+  // 原稿どおりに読まれる保証はないので、後から見比べられるように長さを残す
+  console.log(`[audio] script ${text.length} chars, transcript ${audio.transcript?.length ?? 0} chars`)
+  return Buffer.from(audio.data, 'base64')
 }

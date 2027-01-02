@@ -6,6 +6,7 @@
   "description": "Automated arXiv to podcast pipeline (summary, script, TTS, RSS)",
   "scripts": {
     "start": "node app/main.js",
+    "test": "node --test",
     "run:once": "ARXIV_MAX=1 node app/main.js"
   },
   "engines": {

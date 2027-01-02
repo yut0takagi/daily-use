@@ -79,6 +79,9 @@ jobs:
       - name: Run pipeline (generate public/)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # .env より優先される
+          OPENAI_LLM_MODEL: gpt-6-luna
+          OPENAI_TTS_MODEL: gpt-audio-1.5
           ARXIV_QUERY: ${{ inputs.arxiv_query || secrets.ARXIV_QUERY }}
           ARXIV_MAX: ${{ inputs.arxiv_max || secrets.ARXIV_MAX || 1 }}
           ARXIV_POOL_SIZE: ${{ inputs.pool_size || secrets.ARXIV_POOL_SIZE || 200 }}
