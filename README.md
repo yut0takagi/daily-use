@@ -109,8 +109,8 @@ npm start
 - `DEDUP_HISTORY`: 既掲載の論文IDを除外（既定 `true`）
 - `HISTORY_WINDOW_DAYS`: 除外対象とする履歴の期間（日数、既定 `0`=全期間）
 - `SITE_BASE_URL`: サイトのベースURL（RSSの`enclosure`/記事内リンクで使用）
-- `OPENAI_LLM_MODEL`: LLM モデル（既定 `gpt-4o-mini`）
-- `OPENAI_TTS_MODEL`: TTS モデル（既定 `gpt-4o-mini-tts`）
+- `OPENAI_LLM_MODEL`: LLM モデル（既定 `gpt-6-luna`）
+- `OPENAI_TTS_MODEL`: 読み上げモデル（既定 `gpt-audio-1.5`）。Chat Completions の音声出力に対応したモデルを指定
 - `OPENAI_TTS_VOICE`: TTS ボイス（既定 `alloy`）
 - `PODCAST_TITLE` / `PODCAST_DESCRIPTION` / `PODCAST_AUTHOR` / `PODCAST_IMAGE_URL`: Podcast の各種メタ（iTunes拡張タグに反映）
 - `PODCAST_OWNER_NAME` / `PODCAST_OWNER_EMAIL`: 所有者情報（Spotifyの所有者確認に利用）。メールは有効な受信可能アドレスを設定。
